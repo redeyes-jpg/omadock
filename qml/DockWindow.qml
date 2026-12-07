@@ -65,7 +65,10 @@ PanelWindow {
     }
     return mode
   }
-  readonly property bool shown: !!dock && workspaceId >= 1 && fullscreenMode < 2
+  // Named Hyprland workspaces report no numeric id (workspaceId is -1), but
+  // they are still real workspaces: honour them so the dock can show there.
+  readonly property bool namedWorkspace: !!workspace && workspaceId < 1
+  readonly property bool shown: !!dock && (workspaceId >= 1 || namedWorkspace) && fullscreenMode < 2
     && settings.workspaceModes.indexOf(workspaceMode) >= 0
   readonly property var settings: dock ? dock.settings : DockModel.dockSettings({}, false)
   readonly property bool occluded: {
