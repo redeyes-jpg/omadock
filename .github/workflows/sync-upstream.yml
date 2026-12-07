@@ -1,0 +1,29 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merge upstream into fork
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/megga-ernesto/omadock.git
+          git fetch upstream main
+          if git merge --no-edit upstream/main; then
+            git push origin HEAD:main
+          else
+            echo "::error::Upstream merge conflict - resolve manually in qml/DockWindow.qml"
+            exit 1
+          fi
